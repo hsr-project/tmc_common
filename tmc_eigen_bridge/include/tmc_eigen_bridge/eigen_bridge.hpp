@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -64,17 +64,17 @@ void Vector3MsgToVector3d(const geometry_msgs::msg::Vector3& input, Eigen::Vecto
 /// @param[out] output geometry_msgs::msg::Vector3
 void Vector3dToVector3Msg(const Eigen::Vector3d& input, geometry_msgs::msg::Vector3& output);
 
-/// @brief Convert from Affine3d to geometry_msgs::msg::Pose.
+/// @brief Convert from Affine3d to geometry_msgs::msg::Pose
 /// @param[in] input Eigen::Affine3d
 /// @param[out] output geometry_msgs::msg::Pose
 void Affine3dToPoseMsg(const Eigen::Affine3d& input, geometry_msgs::msg::Pose& output);
 
-/// @brief Convert from Affine3d to geometry_msgs::msg::Transform.
+/// @brief Convert from Affine3d to geometry_msgs::msg::Transform
 /// @param[in] input Eigen::Affine3d
 /// @param[out] output geometry_msgs::msg::Transform
 void Affine3dToTransformMsg(const Eigen::Affine3d& input, geometry_msgs::msg::Transform& output);
 
-/// @brief Convert from geometry_msgs::msg::Pose to Eigen::Affine3d.
+/// @brief Convert from geometry_msgs::msg::Pose to Eigen::Affine3d
 /// @param[in] input geometry_msgs::msg::Pose
 /// @param[out] output Eigen::Affine3d
 void PoseMsgToAffine3d(const geometry_msgs::msg::Pose& input, Eigen::Affine3d& output);
@@ -89,12 +89,12 @@ void Vector4fToVector3d(const Eigen::Vector4f& input, Eigen::Vector3d& output);
 /// @param[out] output Eigen::Vector4f
 void Vector3dToVector4f(const Eigen::Vector3d& input, Eigen::Vector4f& output);
 
-/// @brief Convert from tf2::transform to Eigen::Affine3d.
+/// @brief Convert from tf2::transform to Eigen::Affine3d
 /// @param[in] input tf2::transform
 /// @param[out] output Eigen::Affine3d
 void TFToAffine3d(const tf2::Transform& input, Eigen::Affine3d& output);
 
-/// @brief Convert from Eigen::Affine3d to tf2::transform.
+/// @brief Convert from Eigen::Affine3d to tf2::transform
 /// @param[in] input Eigen::Affine3d
 /// @param[out] output tf2::transform
 void Affine3dToTF(const Eigen::Affine3d& input, tf2::Transform& output);

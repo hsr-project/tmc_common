@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -39,11 +39,11 @@ DAMAGE.
 #include <ament_index_cpp/get_package_share_directory.hpp>
 
 namespace {
-/// Number of bytes in STL file header
+/// Number of bytes in the STL file header
 uint32_t const kHeaderByte = 80;
-/// Number of bytes for one triangle in STL file
+/// Number of bytes for one triangle in the STL file
 uint32_t const kTriangleByte = 50;
-/// Number of bytes for float in STL file
+/// Number of bytes for a float in the STL file
 uint32_t const kFloatSize = 4;
 /// Number of dimensions (3D)
 uint32_t const kTri = 3;
@@ -56,10 +56,10 @@ namespace tmc_stl_loader {
 /// @brief Search for the target vector from a group of 3D vectors
 /// @param[in] vertices Group of 3D vectors
 /// @param[in] vector3 3D vector
-/// @param[out] vector_id Vector ID (-1 == NonExist: non-existent address)
+/// @param[out] vector_id Vector ID (-1 == NonExist: Non-existent address)
 void GetVertexIndex(const std::vector<Eigen::Vector3f> vertices, const Eigen::Vector3f& vector3, uint32_t& vector_id) {
   vector_id = kNonExist;
-  // Obtain the corresponding vector ID from 3D data
+  // Retrieve the corresponding vector ID from 3D data
   for (uint32_t i = 0; i < vertices.size(); ++i) {
     if (vertices[i] == vector3) {
       vector_id = i;
@@ -68,12 +68,12 @@ void GetVertexIndex(const std::vector<Eigen::Vector3f> vertices, const Eigen::Ve
 }
 /// @param[in] file_name Address (file name)
 /// @param[out] mesh_out Mesh data
-/// @note Binary format has no remainder when (file size-84)/50, see below
+/// @note Binary format has no remainder when (file size - 84) / 50, see below
 /// @note http://ja.wikipedia.org/wiki/Standard_Triangulated_Language
 void STLLoader::Load(const std::string& file_name, Mesh& mesh_out) {
   mesh_out = Mesh();
 
-  // If the file is blank or in a different format, do not process and return empty
+  // If the file is blank or in a different format, return empty without processing
   std::string extension;
   extension.clear();
   for (uint32_t i = file_name.find_last_of(".") + 1; i < file_name.size(); ++i) {
@@ -107,24 +107,23 @@ void STLLoader::Load(const std::string& file_name, Mesh& mesh_out) {
     file_name_impl = package_path + file_name_impl;
   }
 
-  // If the file size is 0, do not process and return empty
+  // If the file size is 0, return empty without processing
   std::ifstream ifs(file_name_impl.c_str(), std::ios::binary);
   ifs.peek();
   if (ifs.rdbuf()->in_avail() == 0) {
     return;
   }
-  // If not in binary format, do not process and return empty
+  // If not in binary format, return empty without processing
   if ((static_cast<int>(ifs.seekg(0, std::ios::end).tellg()) - 84) % 50 != 0) {
     return;
   }
   // Open the STL file in read-only mode
   FILE* file = fopen(file_name_impl.c_str(), kFineModeRead);
   if (file == NULL) {
-    // If the file does not exist, do not process and return empty
-    fclose(file);
+    // If the file does not exist, return empty without processing
     return;
   }
-  // Read the STL file and obtain mesh data
+  // Read the STL file and retrieve mesh data
   ReadBinary_(file, mesh_out);
   // Termination process
   fclose(file);
@@ -187,7 +186,7 @@ void STLLoader::ReadBinary_(FILE* file, tmc_stl_loader::Mesh& mesh) {
   }
   uint32_t face_num = 0.0;
   ReadLongInt_(file, face_num);
-  // Read each triangle, refer to the URL below for the format.
+  // Read each triangle, refer to the format at the following URL.
   // http://ja.wikipedia.org/wiki/Standard_Triangulated_Language
   for (uint32_t iface = 0; iface < face_num; ++iface) {
     float nx = 0.0;
@@ -208,14 +207,14 @@ void STLLoader::ReadBinary_(FILE* file, tmc_stl_loader::Mesh& mesh) {
       Eigen::Vector3f vertex(vx, vy, vz);
       uint32_t index = kNonExist;
       GetVertexIndex(mesh.vertices, vertex, index);
-      // Add if not existing
+      // Add if it does not exist
       if (index == kNonExist) {
         mesh.vertices.push_back(vertex);
         index = mesh.vertices.size() - 1;
       }
       mesh.indices.push_back(index);
     }
-    // Return the last 2 bytes
+    // Return the last two bytes
     fgetc(file);
     fgetc(file);
   }

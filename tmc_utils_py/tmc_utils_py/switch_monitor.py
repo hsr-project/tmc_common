@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+# Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 # All rights reserved.
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted (subject to the limitations in the disclaimer
@@ -30,13 +30,13 @@ import time
 
 
 class MonitorBase(object):
-    u"""Base class for performing condition checks on a switch that periodically outputs two states: True/False"""
+    u"""A base class that performs condition checks on a switch that periodically outputs two states: True/False"""
 
     def __init__(self, cache_period=10.0):
         u"""Constructor
 
         Args:
-            cache_period (float): Time [sec] to retain the state change
+            cache_period (float): Time [sec] to retain state changes
         """
         self._cache_period = cache_period
         self._lock = threading.Lock()
@@ -68,22 +68,22 @@ class MonitorBase(object):
         raise NotImplementedError()
 
     def _remove_old_stamps(self, stamps):
-        u"""Delete old information"""
+        u"""Remove old information"""
         current = time.time()
         return [t for t in stamps if current - t < self._cache_period]
 
 
 class LongPressedMonitor(MonitorBase):
-    u"""Class that returns condition met only once when the time in True state exceeds the threshold"""
+    u"""A class that returns the condition as met only once when the time in the True state exceeds the threshold"""
 
     def __init__(self, threshold):
         u"""Constructor
 
         Args:
-            threshold (float): Threshold [sec] for holding time in True state
+            threshold (float): Threshold for the duration of the True state [sec]
         """
-        # Except when the relationship between the call cycle of input_current_state and threshold is incorrect
-        # Detection is possible if held for twice the threshold
+        # Except when the relationship between the call cycle of input_current_state and the threshold is incorrect
+        # Detection is possible if retained for twice the threshold
         super(LongPressedMonitor, self).__init__(threshold * 2)
         self._threshold = threshold
 
@@ -94,39 +94,39 @@ class LongPressedMonitor(MonitorBase):
             bool: Returns True if the condition is met
         """
         with self._lock:
-            # Not pressed is not acceptable
+            # Not pressed is invalid
             if not self._last_state:
                 return False
-            # No change from False->True is not acceptable
+            # No change from False to True is invalid
             if len(self._switch_on_stamps) == 0:
                 return False
             if time.time() - self._switch_on_stamps[-1] > self._threshold:
-                # Delete history to send signal only once
+                # Clear history to send the signal only once
                 self._switch_on_stamps = []
                 return True
             else:
-                # Not enough time has passed is not acceptable
+                # Insufficient elapsed time is invalid
                 return False
 
 
 class RepeatedPressMonitor(MonitorBase):
-    u"""Class that returns condition met when a certain number of False->True changes occur within a specified period"""
+    u"""A class that returns the condition as met when a certain number of False->True changes occur within a specified period"""
 
     def __init__(self, maximum_interval, num_of_times):
         u"""Constructor
 
         Args:
-            maximum_interval (float): Maximum interval [sec] between False->True
+            maximum_interval (float): Maximum interval [sec] for False->True changes
             num_of_times (int): Number of False->True changes
         """
         if num_of_times <= 1:
             raise ValueError('num_of_times should be more than 2')
-        # Except when the relationship between the call cycle of input_current_state and the threshold for rapid presses is incorrect
-        # Detection is possible if held for twice the product of the desired number of detections and interval
+        # Except when the relationship between the call cycle of input_current_state and the rapid press threshold is incorrect
+        # Detection is possible if retained for twice the product of the desired count and interval
         super(RepeatedPressMonitor, self).__init__(
             maximum_interval * num_of_times * 2)
         self._maximum_interval = maximum_interval
-        # For N rapid presses, check N-1 intervals of False->True
+        # For N rapid presses, the intervals to check for False->True changes are N-1
         self._num_of_intervals = num_of_times - 1
 
     def is_satisfied(self):
@@ -136,18 +136,18 @@ class RepeatedPressMonitor(MonitorBase):
             bool: Returns True if the condition is met
         """
         with self._lock:
-            # Not pressed is not acceptable
+            # Not pressed is invalid
             if not self._last_state:
                 return False
-            # False->True changes exceed the specified number
+            # The number of False->True changes exceeds the specified count
             if len(self._switch_on_stamps) <= self._num_of_intervals:
                 return False
-            # The intervals of the last self._num_of_times are within the threshold
+            # The intervals of the last self._num_of_times changes are within the threshold
             for a, b in zip(
                     self._switch_on_stamps[-self._num_of_intervals:],
                     self._switch_on_stamps[-self._num_of_intervals - 1:-1]):
                 if a - b > self._maximum_interval:
                     return False
-            # Delete history to send signal only once
+            # Clear history to send the signal only once
             self._switch_on_stamps = []
             return True

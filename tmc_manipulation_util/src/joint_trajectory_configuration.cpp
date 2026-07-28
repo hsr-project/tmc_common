@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -26,7 +26,7 @@ OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
 DAMAGE.
 */
 /// @file     joint_trajectory_configuration.cpp
-/// @brief    General function for handling joint trajectories
+/// @brief    General-purpose function for handling joint trajectories
 #include <tmc_manipulation_util/joint_trajectory_configuration.hpp>
 
 #include <algorithm>
@@ -51,10 +51,10 @@ bool GetJointPosition(const sensor_msgs::msg::JointState& joint_states,
 
 namespace tmc_manipulation_util {
 
-/// From joint_trajectory with joint_names
-/// Extract only the specified joints to create joint_trajectory
+/// From joint_trajectory using joint_names
+/// Extract only the specified joints into joint_trajectory
 /// Retrieve joints not present in joint_trajectory from joint_state.
-/// If not found there either, consider it a failure
+/// If not found there either, it is considered a failure
 /// @param[in] joint_trajectory Input trajectory
 /// @param[in] joint_names Joint names
 /// @param[in] joint_state Joint state
@@ -67,7 +67,7 @@ bool ExtractTrajectory(
     trajectory_msgs::msg::JointTrajectory& partial_joint_trajectory_out) {
   uint32_t num_points = joint_trajectory.points.size();
   uint32_t num_joints = joint_names.size();
-  // Create corresponding numbers for joint_trajectory, -1 indicates no correspondence
+  // Create corresponding indices for joint_trajectory; -1 indicates no correspondence
   std::vector<int32_t> index_map(num_joints);
   std::vector<double> position_map(num_joints);
   for (unsigned int joint_index = 0; joint_index < num_joints; ++joint_index) {
@@ -129,7 +129,7 @@ bool ExtractTrajectory(
 
 /// Merge original_trajectory and additional_trajectory, which have the same number of points for different joints, into a single trajectory
 /// Merge original_trajectory and additional_trajectory into a single trajectory
-/// Failure occurs if the size of points differs
+/// Failure occurs if the sizes of points differ
 /// time_from_start is aligned with the original
 /// @param[in] original_trajectory Original input trajectory
 /// @param[in] additional_trajectory Additional input trajectory
@@ -142,7 +142,7 @@ bool MergeJointTrajectory(
   if (original_trajectory.points.size() != additional_trajectory.points.size()) {
     return false;
   }
-  // Prepare a check vector to maintain the order of joints in merged_trajectory_out
+  // Prepare a vector for checking to ensure the order of joints in merged_trajectory_out remains unchanged
   auto joint_names = original_trajectory.joint_names;
   joint_names.insert(joint_names.begin(),
                      additional_trajectory.joint_names.begin(),

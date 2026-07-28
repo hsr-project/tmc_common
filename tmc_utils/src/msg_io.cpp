@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -39,7 +39,7 @@ namespace tmc_utils {
 std::string GetLogDirectory() {
   const auto allocator = rcutils_get_default_allocator();
   char* directory = nullptr;
-  // It returns RCL_LOGGING_RET_OK on success, but this is defined in cpp with define, so it cannot be used
+  // RCL_LOGGING_RET_OK is returned on success, but it is defined in cpp using define, so it cannot be used
   // Since it was defined as 0, compare it with 0
   if (rcl_logging_get_logging_directory(allocator, &directory) == 0) {
     return std::string(directory);
@@ -48,7 +48,7 @@ std::string GetLogDirectory() {
   }
 }
 
-// Get the time string
+// Get the timestamp string
 std::string GetTimeString(const rclcpp::Time& stamp) {
   const auto stamp_msg = builtin_interfaces::msg::Time(stamp);
   std::ostringstream ss;

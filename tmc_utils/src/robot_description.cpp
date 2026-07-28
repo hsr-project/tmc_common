@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -31,7 +31,7 @@ DAMAGE.
 #include <tmc_utils/parameters.hpp>
 
 namespace {
-// Default name of the URDF robot model to be loaded
+// Default name of the URDF robot model to load
 const char* const kDefaultRobotModelName = "robot_description";
 // Default name of the node to load the URDF robot model
 const char* const kDefaultRobotModelNode = "robot_state_publisher";
@@ -47,7 +47,7 @@ std::string ResolveRobotDescription(const rclcpp_lifecycle::LifecycleNode::Share
 
   const auto model_node_name = GetParameter<std::string>(node, "model_node_name", kDefaultRobotModelNode);
   const auto timeout = GetParameter<int32_t>(node, "parameter_connection_timeout", 60);
-  // Using the argument node causes an error when retrieving parameters with get_parameter, so
+  // Using the argument 'node' causes an error when retrieving parameters with get_parameter, so
   // Temporarily create a node object.
   auto client_node = rclcpp_lifecycle::LifecycleNode::make_shared(std::string(node->get_name()));
   auto parameters_client = std::make_shared<rclcpp::SyncParametersClient>(client_node, model_node_name);

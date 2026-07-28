@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+# Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 # All rights reserved.
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted (subject to the limitations in the disclaimer
@@ -28,13 +28,13 @@
 
 
 class ValueStateMonitor(object):
-    u"""The state is defined as the result of applying a specific function to the input value, and it checks whether the state has changed."""
+    u"""The state is defined as the result of applying a specific function to the input value, and a determination is made as to whether the state has changed."""
 
     def __init__(self, func=lambda x: x):
         u"""Constructor
 
         Args:
-            func: Function to apply to the input value
+            func: The function to apply to the input value
         """
         self._func = func
 

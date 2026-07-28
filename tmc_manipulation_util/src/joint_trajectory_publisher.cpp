@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -120,8 +120,8 @@ JointTrajectoryPublisher::JointTrajectoryPublisher(rclcpp::Node* node,
   continuous_joints_ = tmc_utils::GetParameter<std::vector<std::string>>(
       node, controller_name + ".continuous_joints", {});
 
-  // If you are simply using the joint_trajectory_controller, you can get the joint names from the controller's parameters
-  // If you are using a custom controller or remapping, it won't work, so implement fetching from parameters
+  // If you are simply using the joint_trajectory_controller, you can get the joint names from the parameters of the controller.
+  // However, if you are using a custom controller or remapping, it won't work, so implement a method to retrieve them from the parameters.
   joint_names_ = tmc_utils::GetParameter<std::vector<std::string>>(node, controller_name + ".joints", {});
   if (!joint_names_.empty()) {
     RCLCPP_INFO_STREAM(node->get_logger(),
@@ -132,14 +132,33 @@ JointTrajectoryPublisher::JointTrajectoryPublisher(rclcpp::Node* node,
   const auto wait_for_controller_milliseconds = tmc_utils::GetParameter<int>(
       node, "wait_for_controller_milliseconds", 2000);
 
-  // Since spin_node_until_future_complete is called during get_parameters, it's safer not to use nodes that might be spun separately
+  // Since spin_node_until_future_complete is called during get_parameters, it is safer not to use nodes that might already be spun separately.
   auto client_node = rclcpp::Node::make_shared(node->get_name());
   const auto parameter = std::make_shared<rclcpp::SyncParametersClient>(client_node, controller_name);
   if (!parameter->wait_for_service(std::chrono::milliseconds(wait_for_controller_milliseconds))) {
     throw std::domain_error(std::string("Communication with ") + controller_name + " failed.");
   }
-  const auto parameters_get_results = parameter->get_parameters({"joints"}).at(0);
-  joint_names_ = parameters_get_results.as_string_array();
+
+  const auto timeout = std::chrono::milliseconds(wait_for_controller_milliseconds);
+  const auto deadline = std::chrono::steady_clock::now() + timeout;
+  std::optional<rclcpp::Parameter> joints_param = std::nullopt;
+  while (rclcpp::ok() && std::chrono::steady_clock::now() < deadline) {
+    const auto params = parameter->get_parameters({"joints"});
+    if (!params.empty()) {
+      joints_param = params[0];
+      break;
+    }
+    RCLCPP_WARN(
+        node->get_logger(),
+        "Waiting for 'joints' parameter from controller '%s'...", controller_name.c_str());
+    rclcpp::sleep_for(std::chrono::seconds(1));
+  }
+  if (!joints_param.has_value()) {
+    throw std::domain_error(
+        std::string("Failed to get 'joints' parameter from ") + controller_name +
+        " within " + std::to_string(wait_for_controller_milliseconds) + " ms.");
+  }
+  joint_names_ = joints_param->as_string_array();
   RCLCPP_INFO_STREAM(node->get_logger(),
                      "Joint names of " << controller_name << " is got from controller node.");
 }

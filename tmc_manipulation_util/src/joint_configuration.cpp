@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -26,7 +26,7 @@ OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
 DAMAGE.
 */
 /// @file     joint_configuration.cpp
-/// @brief Functions for handling joint postures and Trajectory (joint_configuration)
+/// @brief    Functions for handling joint postures and trajectories (joint_configuration)
 /// @version  1.0.0
 /// @author   Kiyohiro Sogen
 /// @date     2011.10.25
@@ -37,7 +37,7 @@ DAMAGE.
 
 namespace {
 
-/// @brief Load an array of time from time_name
+/// @brief Load an array of times from time_name
 bool LoadTime(const ros::NodeHandle& node, const std::string& time_name, std::vector<double>& dst_time) {
   // Loading time_name
   XmlRpc::XmlRpcValue time_rpc;
@@ -76,9 +76,9 @@ bool LoadTime(const ros::NodeHandle& node, const std::string& time_name, std::ve
   return true;
 }
 
-/// @brief Check if the contents of xml_rpc_value's Array are double and store them in dst_point.positions
-/// @note I want to make xml_rpc_value const, but,
-///       static_cast<double>(xml_rpc_value[i]) does not pass if it is const
+/// @brief Check if the contents of the xml_rpc_value Array are double and store them in dst_point.positions
+/// @note Although I want to make xml_rpc_value const,
+///       static_cast<double>(xml_rpc_value[i]) does not work if it is const
 bool ToTrajectoryPointPositions(XmlRpc::XmlRpcValue& xml_rpc_value,
                                 trajectory_msgs::JointTrajectoryPoint& dst_point) {
   if (xml_rpc_value.getType() != XmlRpc::XmlRpcValue::TypeArray) {
@@ -113,8 +113,8 @@ bool LoadTrajectory(const ros::NodeHandle& node, const std::string& param_name,
   }
   // Process based on the type of param_rpc[i]
   // TypeString and TypeArray can coexist,
-  // TypeDouble will cause issues if param_rpc[i] is not entirely TypeDouble,
-  // It is filtered by the user of LoadTrajectory, so it is not a concern here
+  // TypeDouble requires all param_rpc[i] to be TypeDouble, otherwise it causes issues,
+  // but this is handled by the user of LoadTrajectory, so it is not a concern here
   trajectory_msgs::JointTrajectoryPoint single_point;
   for (int32_t i = 0; i < param_rpc.size(); ++i) {
     switch (param_rpc[i].getType()) {
@@ -143,14 +143,14 @@ bool LoadTrajectory(const ros::NodeHandle& node, const std::string& param_name,
         break;
       }
       case XmlRpc::XmlRpcValue::TypeDouble:
-        // In the case of double, load a single position, trajectory_points will be 1
+        // For double, load a single position; trajectory_points will have one item
         single_point.positions.push_back(static_cast<double>(param_rpc[i]));
         break;
       default:
         return false;
     }
   }
-  // If a value is in single_point, add it to joint_trajectory
+  // If single_point has a value, add it to joint_trajectory
   if (!single_point.positions.empty()) {
     joint_trajectory.points.push_back(single_point);
   }
@@ -170,8 +170,8 @@ bool LoadJointName(const ros::NodeHandle& node, const std::string& joint_name,
 }
 
 
-/// @brief Load joint names from joint_name, joint values from param_name, and
-/// obtain time_from_start from time_name, and return as JointTrajectory
+/// @brief From joint_name, load joint names; from param_name, load joint values; and from time_name,
+/// retrieve time_from_start and return as JointTrajectory
 bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint_name, const std::string& param_name,
                            const std::string& time_name, trajectory_msgs::JointTrajectory& dst_joint_trajectory) {
   trajectory_msgs::JointTrajectory joint_trajectory;
@@ -197,7 +197,7 @@ bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint
   // Assign the array of joint names
   joint_trajectory.joint_names = joint_names;
 
-  // The size of time and joint_trajectory.points must be the same.
+  // The sizes of time and joint_trajectory.points must match.
   if (time.size() != joint_trajectory.points.size()) {
     return false;
   }
@@ -206,7 +206,7 @@ bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint
   std::vector<trajectory_msgs::JointTrajectoryPoint>::iterator it_point = joint_trajectory.points.begin();
   std::vector<double>::const_iterator it_time = time.begin();
   for (; it_point != joint_trajectory.points.end(); ++it_point, ++it_time) {
-    // Error if the size of positions does not match joint_names
+    // If the size of positions does not match joint_names, throw an error
     if (joint_trajectory.joint_names.size() != it_point->positions.size()) {
       return false;
     }
@@ -218,14 +218,14 @@ bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint
   return true;
 }
 
-/// @brief Load joint values from param_name, and time_from_start from time_name,
-/// and return as JointTrajectory
+/// @brief From param_name, load joint values; from time_name,
+/// retrieve time_from_start and return as JointTrajectory
 bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& param_name, const std::string& time_name,
                            trajectory_msgs::JointTrajectory& dst_joint_trajectory) {
   return GetJointConfiguration(node, "joint_names", param_name, time_name, dst_joint_trajectory);
 }
 
-/// @brief Load joint names from joint_name, and joint values from param_name,
+/// @brief From joint_name, load joint names; from param_name, load joint values;
 /// and return as JointState
 bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint_name, const std::string& param_name,
                            sensor_msgs::JointState& dst_joint_state) {
@@ -245,14 +245,14 @@ bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint
   return true;
 }
 
-/// @brief Load joint values from param_name and return as JointState
-/// Joint names are obtained from joint_names.
+/// @brief From param_name, load joint values and return as JointState
+/// Joint names are retrieved from joint_names.
 bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& param_name,
                            sensor_msgs::JointState& dst_joint_state) {
   return GetJointConfiguration(node, "joint_names", param_name, dst_joint_state);
 }
 
-/// @brief Load joint names from joint_name, and joint values from param_name,
+/// @brief From joint_name, load joint names; from param_name, load joint values;
 /// and return as an array of JointState
 bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint_name, const std::string& param_name,
                            std::vector<sensor_msgs::JointState>& dst_joint_states) {
@@ -273,7 +273,7 @@ bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint
   dst_joint_states.reserve(joint_trajectory.points.size());
   for (std::vector<trajectory_msgs::JointTrajectoryPoint>::const_iterator it_point = joint_trajectory.points.begin();
        it_point != joint_trajectory.points.end(); ++it_point) {
-    // it_point->positions and joint_names must be the same size
+    // it_point->positions and joint_names must have the same size
     if (it_point->positions.size() != joint_names.size()) {
       return false;
     }
@@ -289,14 +289,14 @@ bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint
   return true;
 }
 
-/// @brief Load joint values from param_name and return as an array of JointState
-/// Joint names are obtained from joint_names.
+/// @brief From param_name, load joint values and return as an array of JointState
+/// Joint names are retrieved from joint_names.
 bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& param_name,
                            std::vector<sensor_msgs::JointState>& dst_joint_states) {
   return GetJointConfiguration(node, "joint_names", param_name, dst_joint_states);
 }
 
-// Overwrite joint angles of joint_state with overwriting_state.
+// Overwrite joint_state joint angles with overwriting_state.
 bool OverwriteJointState(const sensor_msgs::JointState& joint_state, const sensor_msgs::JointState& overwriting_state,
                          sensor_msgs::JointState& overwritten_state_out) {
   // Argument check
@@ -320,7 +320,7 @@ bool OverwriteJointState(const sensor_msgs::JointState& joint_state, const senso
   return true;
 }
 
-// Merge joint angles of joint_state with merge_state.
+// Merge joint_state joint angles with merge_state.
 bool MergeJointState(const sensor_msgs::JointState& joint_state, const sensor_msgs::JointState& merge_state,
                      sensor_msgs::JointState& merged_state_out) {
   // Argument check
@@ -347,7 +347,7 @@ bool MergeJointState(const sensor_msgs::JointState& joint_state, const sensor_ms
   return true;
 }
 
-// Extract joint angles with names matching joint_names from joint_state
+// Extract joint angles from joint_state that match the joint_names
 bool ExtractJointState(const sensor_msgs::JointState& joint_state, const std::vector<std::string>& joint_names,
                        sensor_msgs::JointState& extracted_state_out) {
   // Argument check
@@ -355,7 +355,7 @@ bool ExtractJointState(const sensor_msgs::JointState& joint_state, const std::ve
     return false;
   }
   extracted_state_out = sensor_msgs::JointState();
-  // Extract joint angles with matching names
+  // Extract matching joint angles by name
   for (std::vector<std::string>::const_iterator joint_name = joint_names.begin(); joint_name != joint_names.end();
        ++joint_name) {
     std::vector<std::string>::const_iterator common_name =
@@ -369,7 +369,7 @@ bool ExtractJointState(const sensor_msgs::JointState& joint_state, const std::ve
   return true;
 }
 
-// Extract only those matching joint_name from joint_state
+// Extract only those from joint_state that match joint_name
 bool ExtractJointState(const sensor_msgs::JointState& joint_state, const std::string& joint_name,
                        sensor_msgs::JointState& extracted_state_out) {
   if ((joint_state.name.size() != joint_state.position.size()) ||
@@ -383,7 +383,7 @@ bool ExtractJointState(const sensor_msgs::JointState& joint_state, const std::st
   extracted_state_out.velocity.clear();
   extracted_state_out.effort.clear();
 
-  // Extract joint information with matching names
+  // Extract matching joint information by name
   std::vector<std::string>::const_iterator name =
       std::find(joint_state.name.begin(), joint_state.name.end(), joint_name);
 

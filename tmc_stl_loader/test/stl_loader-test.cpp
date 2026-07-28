@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -38,56 +38,56 @@ namespace tmc_stl_loader {
 /// File mode (read)
 const char* const kFineModeRead = "r";
 
-/// [Normal case] Test for reading Kinect STL files
-/// @note The exact number can be confirmed with tools like meshlab
+/// [Normal Case] Test for reading Kinect STL files
+/// @note The exact count can be verified using tools like MeshLab
 TEST_F(STLLoaderTest, GiveExistingFileOfKinect) {
   // Absolute path
   stl_loader_->Load("kinect.stl", mesh_);
-  // Judgment
+  // Validation
   EXPECT_EQ(mesh_.vertices.size(), 3815u);
   EXPECT_EQ(mesh_.normals.size(), 7590u);
   EXPECT_EQ(mesh_.indices.size(), 22770u);
 
   // package
   stl_loader_->Load("package://tmc_stl_loader/test/kinect.stl", mesh_);
-  // Judgment
+  // Validation
   EXPECT_EQ(mesh_.vertices.size(), 3815u);
   EXPECT_EQ(mesh_.normals.size(), 7590u);
   EXPECT_EQ(mesh_.indices.size(), 22770u);
 
   // Uppercase STL
   stl_loader_->Load("package://tmc_stl_loader/test/kinect.STL", mesh_);
-  // Judgment
+  // Validation
   EXPECT_EQ(mesh_.vertices.size(), 3815u);
   EXPECT_EQ(mesh_.normals.size(), 7590u);
   EXPECT_EQ(mesh_.indices.size(), 22770u);
 }
-/// [Abnormal case] Test for reading non-existent files
+/// [Error Case] Test for reading non-existent files
 TEST_F(STLLoaderTest, GiveNonExistFile) {
-  // File read (empty file)
+  // File reading (empty file)
   stl_loader_->Load("", mesh_);
 
-  // Judgment (all will be empty)
+  // Validation (all should be empty)
   EXPECT_EQ(mesh_.vertices.size(), 0u);
   EXPECT_EQ(mesh_.normals.size(), 0u);
   EXPECT_EQ(mesh_.indices.size(), 0u);
 }
-/// [Abnormal case] Test for reading files with different formats
+/// [Error Case] Test for reading files with different formats
 TEST_F(STLLoaderTest, GiveDifferentFormFile) {
-  // File read (polygon file)
+  // File reading (polygon file)
   stl_loader_->Load("kinect.ply", mesh_);
 
-  // Judgment (all will be empty)
+  // Validation (all should be empty)
   EXPECT_EQ(mesh_.vertices.size(), 0u);
   EXPECT_EQ(mesh_.normals.size(), 0u);
   EXPECT_EQ(mesh_.indices.size(), 0u);
 }
-///// [Abnormal case] Test for reading files with different binary
+///// [Error Case] Test for reading files with different binary formats
 TEST_F(STLLoaderTest, GiveDifferentContentsFile) {
-  // File read (ASCII format file)
+  // File reading (ASCII format file)
   stl_loader_->Load("cube-ascii.stl", mesh_);
 
-  // Judgment (all will be empty)
+  // Validation (all should be empty)
   EXPECT_EQ(mesh_.vertices.size(), 0u);
   EXPECT_EQ(mesh_.normals.size(), 0u);
   EXPECT_EQ(mesh_.indices.size(), 0u);

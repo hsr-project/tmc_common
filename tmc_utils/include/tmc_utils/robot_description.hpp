@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -35,7 +35,7 @@ DAMAGE.
 namespace tmc_utils {
 
 // Load URDF
-// First, try to load from its own node, and if it fails, try loading from model_node_name (default is robot_state_publisher)
+// First, try loading from its own node, and if it fails, attempt loading from model_node_name (default is robot_state_publisher)
 std::string ResolveRobotDescription(const rclcpp_lifecycle::LifecycleNode::SharedPtr& node);
 
 }  // namespace tmc_utils

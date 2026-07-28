@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -47,7 +47,7 @@ std::string GetLogDirectory();
 std::string GetTimeString(const rclcpp::Time& stamp);
 
 /// Record arbitrary ROS msg, srv
-/// @param [in] filename Filename
+/// @param [in] filename File name
 /// @param [in] msg or srv.request or srv.response
 /// @return true: success, false: failure
 template <typename T>
@@ -69,7 +69,7 @@ bool SaveMsg(const std::string& filename, const T& msg) {
 }
 
 /// Retrieve arbitrary ROS msg, srv
-/// @param [in] filename Filename
+/// @param [in] filename File name
 /// @param [out] msg or srv.request or srv.response
 /// @return true: success, false: failure
 template <typename T>
@@ -103,13 +103,13 @@ bool LoadMsg(const std::string& filename, T& msg) {
   }
 }
 
-/// Class to make SaveMsg easier to use, save with timestamp
+/// A class to make SaveMsg easier to use, saves with a timestamp
 class MessageLogger {
  public:
   using Ptr = std::shared_ptr<MessageLogger>;
 
-  /// Constructor, retains output destination
-  /// @param [in] prefix Prefix of the output file, including output directory information
+  /// Constructor, retains the output destination
+  /// @param [in] prefix Prefix of the file to be output, including directory information
   explicit MessageLogger(const std::string& prefix) : prefix_(prefix) {}
 
   /// Update the timestamp to be attached to the output file
@@ -117,7 +117,7 @@ class MessageLogger {
   void UpdateStamp(const rclcpp::Time& stamp) { time_str_ = GetTimeString(stamp); }
 
   /// Save arbitrary ROS msg, srv
-  /// @param [in] postfix Postfix of the output file
+  /// @param [in] postfix Postfix of the file to be output
   /// @param [in] msg Msg, srv to be saved
   template<typename TYPE>
   bool SaveMessage(const std::string& postfix, const TYPE& msg) const {
