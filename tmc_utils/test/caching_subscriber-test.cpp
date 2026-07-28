@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -79,7 +79,7 @@ TEST(CachingSubscriberTest, QoS) {
       sub_node, "test_topic", ReliableTransientLocalQoS());
   EXPECT_FALSE(cache_transient_local.IsSubscribed());
 
-  // Since it's TransientLocal, it should be sent even if not published
+  // Since it is TransientLocal, it should be sent even without publishing
   const auto timeout = pub_node->now() + rclcpp::Duration::from_seconds(1.0);
   while (!cache_transient_local.IsSubscribed() && pub_node->now() < timeout) {
     rclcpp::spin_some(sub_node);

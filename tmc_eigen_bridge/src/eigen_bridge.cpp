@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -63,7 +63,7 @@ void Vector3dToVector3Msg(const Eigen::Vector3d& input, geometry_msgs::msg::Vect
   output.z = input[2];
 }
 
-/// Convert from Eigen::Affine3d to geometry_msgs::msg::Pose.
+/// Convert from Eigen::Affine3d to geometry_msgs::msg::Pose
 void Affine3dToPoseMsg(const Eigen::Affine3d& input, geometry_msgs::msg::Pose& output) {
   output.position.x = input.translation()[0];
   output.position.y = input.translation()[1];
@@ -81,7 +81,7 @@ void Affine3dToPoseMsg(const Eigen::Affine3d& input, geometry_msgs::msg::Pose& o
   }
 }
 
-/// Convert from Eigen::Affine3d to geometry_msgs::msg::Transform.
+/// Convert from Eigen::Affine3d to geometry_msgs::msg::Transform
 void Affine3dToTransformMsg(const Eigen::Affine3d& input, geometry_msgs::msg::Transform& output) {
   output.translation.x = input.translation()[0];
   output.translation.y = input.translation()[1];
@@ -99,7 +99,7 @@ void Affine3dToTransformMsg(const Eigen::Affine3d& input, geometry_msgs::msg::Tr
   }
 }
 
-/// Convert from geometry_msgs::msg::Pose to Eigen::Affine3d.
+/// Convert from geometry_msgs::msg::Pose to Eigen::Affine3d
 void PoseMsgToAffine3d(const geometry_msgs::msg::Pose& input, Eigen::Affine3d& output) {
   output =
       Eigen::Translation3d(input.position.x, input.position.y, input.position.z) *
@@ -121,7 +121,7 @@ void Vector3dToVector4f(const Eigen::Vector3d& input, Eigen::Vector4f& output) {
   output[3] = 0.0;
 }
 
-/// Convert from tf2::transform to Eigen::Affine3d.
+/// Convert from tf2::transform to Eigen::Affine3d
 void TFToAffine3d(const tf2::Transform& input, Eigen::Affine3d& output) {
   for (int32_t i = 0; i < 3; ++i) {
     output.matrix()(i, 3) = input.getOrigin()[i];
@@ -134,7 +134,7 @@ void TFToAffine3d(const tf2::Transform& input, Eigen::Affine3d& output) {
   output.matrix()(3, 3) = 1;
 }
 
-/// @brief Convert from Eigen::Affine3d to tf2::transform.
+/// @brief Convert from Eigen::Affine3d to tf2::transform
 void Affine3dToTF(const Eigen::Affine3d& input, tf2::Transform& output) {
   output.setOrigin(tf2::Vector3(input.matrix()(0, 3), input.matrix()(1, 3), input.matrix()(2, 3)));
   output.setBasis(tf2::Matrix3x3(input.matrix()(0, 0), input.matrix()(0, 1), input.matrix()(0, 2), input.matrix()(1, 0),

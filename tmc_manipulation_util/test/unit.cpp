@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -248,7 +248,7 @@ TEST(GetJointConfigurationTrajectory, Normal) {
   EXPECT_EQ(joint_trajectory.points[0].positions[2], 0.8);
   EXPECT_NEAR(joint_trajectory.points[0].time_from_start.toSec(), 0.3, kThreshEqual);
 
-  // Called with correctly specified joint_name to obtain trajectory
+  // Called with correctly specified joint_name to retrieve trajectory
   EXPECT_TRUE(GetJointConfiguration(node, "joint_names", "take", "take_time", joint_trajectory));
   ASSERT_EQ(joint_trajectory.joint_names.size(), 3U);
   EXPECT_EQ(joint_trajectory.joint_names[0], "CARM/LINEAR");
@@ -331,7 +331,7 @@ TEST(GetJointConfigurationState, Normal) {
   EXPECT_EQ(joint_state.position[1], -0.1);
   EXPECT_EQ(joint_state.position[2], -0.2);
 
-  // Called with specified joint_name
+  // Called with specifying joint_name
   EXPECT_TRUE(GetJointConfiguration(node, "joint_names", "reach", joint_state));
   ASSERT_EQ(joint_state.name.size(), 3U);
   EXPECT_EQ(joint_state.name[0], "CARM/LINEAR");
@@ -363,7 +363,7 @@ TEST(GetJointConfigurationState, Normal) {
   EXPECT_EQ(joint_states.at(1).position[1], 0.9);
   EXPECT_EQ(joint_states.at(1).position[2], 0.8);
 
-  // Called with specified joint_name
+  // Called with specifying joint_name
   EXPECT_TRUE(GetJointConfiguration(node, "joint_names", "reach_states", joint_states));
   ASSERT_EQ(joint_state.name.size(), 3U);
   ASSERT_EQ(joint_states.at(0).name.size(), 3U);
@@ -397,7 +397,7 @@ TEST(GetJointConfigurationState, Abnormal) {
   // Invalid param_name
   EXPECT_FALSE(GetJointConfiguration(node, "joint_names", "error_take", joint_state));
 
-  // Cannot receive trajectory (multiple single positions) with joint_state.
+  // Cannot receive trajectory (multiple single positions) with joint_state
   EXPECT_FALSE(GetJointConfiguration(node, "joint_names", "take", joint_state));
 
   ros::NodeHandle error_node("error_namespace");
@@ -437,7 +437,7 @@ TEST(JointConfigurationTest, OverwriteJointState) {
   EXPECT_DOUBLE_EQ(joint_state.position[0], overwritten_state.position[0]);
   EXPECT_DOUBLE_EQ(overwriting_state.position[0], overwritten_state.position[1]);
 
-  // Normal case, not overwritten due to different name, ends
+  // Normal case, not overwritten due to different names
   overwritten_state.name[0].assign("wrist");
   EXPECT_TRUE(tmc_manipulation_util::OverwriteJointState(joint_state, overwritten_state, overwritten_state));
   EXPECT_EQ(joint_state.name[0], overwritten_state.name[0]);
@@ -445,11 +445,11 @@ TEST(JointConfigurationTest, OverwriteJointState) {
   EXPECT_DOUBLE_EQ(joint_state.position[0], overwritten_state.position[0]);
   EXPECT_DOUBLE_EQ(joint_state.position[1], overwritten_state.position[1]);
 
-  // Abnormal case, invalid joint_state
+  // Error case, invalid joint_state
   joint_state.position.resize(1);
   EXPECT_FALSE(tmc_manipulation_util::OverwriteJointState(joint_state, overwritten_state, overwritten_state));
 
-  // Abnormal case, invalid overwritten_state
+  // Error case, invalid overwritten_state
   joint_state.position.resize(2, 1.0);
   overwritten_state.name.push_back("wrist");
   EXPECT_FALSE(tmc_manipulation_util::OverwriteJointState(joint_state, overwritten_state, overwritten_state));
@@ -478,18 +478,18 @@ TEST(JointConfigurationTest, MergeJointState) {
   EXPECT_DOUBLE_EQ(merge_state.position[0], merged_state.position[1]);
   EXPECT_DOUBLE_EQ(merge_state.position[1], merged_state.position[2]);
 
-  // Abnormal case, invalid joint_state
+  // Error case, invalid joint_state
   joint_state.position.resize(1);
   EXPECT_FALSE(tmc_manipulation_util::MergeJointState(joint_state, merge_state, merged_state));
 
-  // Abnormal case, invalid merge_state
+  // Error case, invalid merge_state
   joint_state.position.resize(2, 1.0);
   merge_state.name.push_back("hoge");
   EXPECT_FALSE(tmc_manipulation_util::MergeJointState(joint_state, merge_state, merged_state));
 }
 
 TEST(JointConfigurationTest, ExtractJointState) {
-  // Normal case, can be retrieved
+  // Normal case, retrievable
   sensor_msgs::JointState joint_state;
   joint_state.name.push_back("shoulder");
   joint_state.name.push_back("elbow");
@@ -518,7 +518,7 @@ TEST(JointConfigurationTest, ExtractJointState) {
   EXPECT_EQ(joint_state.name[1], extracted_state.name[0]);
   EXPECT_DOUBLE_EQ(joint_state.position[1], extracted_state.position[0]);
 
-  // Abnormal case, invalid joint_state
+  // Error case, invalid joint_state
   joint_state.position.resize(2);
   EXPECT_FALSE(tmc_manipulation_util::ExtractJointState(joint_state, joint_names, extracted_state));
 }

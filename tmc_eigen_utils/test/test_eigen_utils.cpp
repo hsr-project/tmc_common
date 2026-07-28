@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -26,7 +26,7 @@ OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
 DAMAGE.
 */
 /// @file     test_eigen_utils
-/// @brief    Test of eigen_utils
+/// @brief    Test for eigen_utils
 /// @author   Koji Terada
 /// @version  1.0.0
 /// @date     2012.2.24
@@ -136,7 +136,7 @@ TEST(QuaternionToRPYTest, Convert) {
   EXPECT_NEAR(rpy(2), 0.0, kDoubleEps);
 }
 
-// Check if quaternion converts to rpy and returns
+// Check if quaternion converts to rpy and back
 TEST(RandomTest, test) {
   Eigen::Vector3d rpy;
   Eigen::Quaterniond q;

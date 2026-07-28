@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -26,7 +26,7 @@ OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
 DAMAGE.
 */
 /// @file     test_eigen_bridge.cpp
-/// @brief    Test of various type conversions. It may not be necessary to test...
+/// @brief    Test of various type conversions. It might not even be necessary to test...
 /// @version  1.0.0
 /// @author   Kiyohiro Sogen
 /// @date     2012.01.16

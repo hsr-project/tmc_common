@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -133,7 +133,7 @@ TEST_F(JointTrajectoryPublisherTest, PublishExtracted) {
   WaitForSubscribe(publisher);
 
   auto trajectory = trajectory_cache_->GetValue();
-  // Skip checking header and time_from_start from here
+  // Skip header and time_from_start checks from here
   EXPECT_EQ(trajectory.joint_names, joint_names);
   ASSERT_EQ(trajectory.points.size(), 1u);
   EXPECT_EQ(trajectory.points[0].positions, std::vector<double>({0.2}));
@@ -221,8 +221,8 @@ TEST_F(JointTrajectoryPublisherTest, ContinuousJoints) {
 
   EXPECT_EQ(publisher->continuous_joints(), publisher_joint_names);
 
-  // It's troublesome to parameterize only this part for testing, so use a for loop
-  // Order: position of orbit, current position, expected value
+  // Using a for loop instead of parameterizing this test for simplicity
+  // Order: trajectory position, current position, expected value
   std::vector<std::array<double, 3>> test_inputs = {{0.0, 0.0, 0.0},
                                                     {3.0, 0.0, 3.0},
                                                     {4.0, 0.0, 4.0 - 2.0 * M_PI},

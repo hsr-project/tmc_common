@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+# Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 # All rights reserved.
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted (subject to the limitations in the disclaimer
@@ -25,50 +25,42 @@
 # OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
 # DAMAGE.
 # -*- coding: utf-8 -*-
+import unittest
 
-from nose.tools import (
-    assert_equal,
-    assert_false,
-    assert_true,
-    raises,
-)
 from tmc_utils_py.value_state_monitor import ValueStateMonitor
 
 
-@raises(TypeError)
-def test_failed_to_create_object():
-    u"""An exception is thrown if the function cannot be applied to the input value"""
-    monitor = ValueStateMonitor(lambda x: x + 1)
-    monitor.check_state_change("test")
+class TestValueStateMonitor(unittest.TestCase):
+    def test_failed_to_create_object(self):
+        u"""An exception is thrown if the function cannot be applied to the input value"""
+        with self.assertRaises(TypeError):
+            monitor = ValueStateMonitor(lambda x: x + 1)
+            monitor.check_state_change("test")
 
+    def test_init_value(self):
+        u"""If the cache does not exist, _cache_state is set and returns True"""
+        monitor = ValueStateMonitor(lambda x: x + 1)
+        self.assertTrue(monitor.check_state_change(1))
+        self.assertEqual(2, monitor._cache_state)
 
-def test_init_value():
-    u"""If the cache does not exist, _cache_state is set and returns True"""
-    monitor = ValueStateMonitor(lambda x: x + 1)
-    assert_true(monitor.check_state_change(1))
-    assert_equal(2, monitor._cache_state)
+    def test_state_does_not_change(self):
+        u"""Returns False if the state does not change"""
+        monitor = ValueStateMonitor()
+        monitor.check_state_change(1)
+        self.assertFalse(monitor.check_state_change(1))
 
+    def test_state_change(self):
+        u"""Returns True if the state changes"""
+        monitor = ValueStateMonitor()
+        monitor.check_state_change(1)
+        self.assertTrue(monitor.check_state_change(2))
 
-def test_state_does_not_change():
-    u"""Returns False if the state does not change"""
-    monitor = ValueStateMonitor()
-    monitor.check_state_change(1)
-    assert_false(monitor.check_state_change(1))
-
-
-def test_state_change():
-    u"""Returns True if the state changes"""
-    monitor = ValueStateMonitor()
-    monitor.check_state_change(1)
-    assert_true(monitor.check_state_change(2))
-
-
-def test_return_true_only_when_state_change():
-    u"""Returns True only at the initial and when the state changes"""
-    monitor = ValueStateMonitor()
-    value_list = [1, 1, 2, 2, 1]
-    expected_return_list = [True, False, True, False, True]
-    actual_return_list = []
-    for value in value_list:
-        actual_return_list.append(monitor.check_state_change(value))
-    assert_equal(expected_return_list, actual_return_list)
+    def test_return_true_only_when_state_change(self):
+        u"""Returns True only at the initial and state change timing"""
+        monitor = ValueStateMonitor()
+        value_list = [1, 1, 2, 2, 1]
+        expected_return_list = [True, False, True, False, True]
+        actual_return_list = []
+        for value in value_list:
+            actual_return_list.append(monitor.check_state_change(value))
+        self.assertEqual(expected_return_list, actual_return_list)

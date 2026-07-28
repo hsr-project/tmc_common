@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -26,7 +26,7 @@ OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
 DAMAGE.
 */
 /// @file     joint_configuration.hpp
-/// @brief Functions for handling joint postures and Trajectory (joint_configuration)
+/// @brief    Functions for handling joint postures and Trajectories (joint_configuration)
 /// @version  1.0.0
 /// @author   Kiyohiro Sogen
 /// @date     2011.10.25
@@ -41,8 +41,8 @@ DAMAGE.
 
 namespace tmc_manipulation_util {
 
-/// @brief Retrieve joint names from joint_name and joint values from param_name,
-/// and return as JointTrajectory
+/// @brief Retrieves joint names from joint_name and joint values from param_name,
+/// and returns them as a JointTrajectory
 /// @param[in] node Node handle for parameter server access
 /// @param[in] joint_name Parameter name of the joint name array
 /// @param[in] param_name Parameter name of the joint value array
@@ -52,7 +52,7 @@ namespace tmc_manipulation_util {
 bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint_name, const std::string& param_name,
                            const std::string& time_name, trajectory_msgs::JointTrajectory& dst_joint_trajectory);
 
-/// @brief Retrieve joint values from param_name and return as JointTrajectory
+/// @brief Retrieves joint values from param_name and returns them as a JointTrajectory
 /// Joint names are retrieved from joint_names.
 /// @param[in] node Node handle for parameter server access
 /// @param[in] param_name Parameter name of the joint value array
@@ -62,8 +62,8 @@ bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint
 bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& param_name, const std::string& time_name,
                            trajectory_msgs::JointTrajectory& dst_joint_trajectory);
 
-/// @brief Retrieve joint names from joint_name and joint values from param_name,
-/// and return as JointState
+/// @brief Retrieves joint names from joint_name and joint values from param_name,
+/// and returns them as a JointState
 /// @param[in] node Node handle for parameter server access
 /// @param[in] joint_name Parameter name of the joint name array
 /// @param[in] param_name Parameter name of the joint value array
@@ -72,7 +72,7 @@ bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& param
 bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint_name, const std::string& param_name,
                            sensor_msgs::JointState& dst_joint_state);
 
-/// @brief Retrieve joint values from param_name and return as JointState
+/// @brief Retrieves joint values from param_name and returns them as a JointState
 /// Joint names are retrieved from joint_names.
 /// @param[in] node Node handle for parameter server access
 /// @param[in] param_name Parameter name of the joint value array
@@ -81,8 +81,8 @@ bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint
 bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& param_name,
                            sensor_msgs::JointState& dst_joint_state);
 
-/// @brief Retrieve joint names from joint_name and joint values from param_name,
-/// and return as JointState
+/// @brief Retrieves joint names from joint_name and joint values from param_name,
+/// and returns them as a JointState
 /// @param[in] node Node handle for parameter server access
 /// @param[in] joint_name Parameter name of the joint name array
 /// @param[in] param_name Parameter name of the joint value array
@@ -91,7 +91,7 @@ bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& param
 bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint_name, const std::string& param_name,
                            std::vector<sensor_msgs::JointState>& dst_joint_states);
 
-/// @brief Retrieve joint values from param_name and return as JointState
+/// @brief Retrieves joint values from param_name and returns them as a JointState
 /// Joint names are retrieved from joint_names.
 /// @param[in] node Node handle for parameter server access
 /// @param[in] param_name Parameter name of the joint value array
@@ -100,47 +100,47 @@ bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& joint
 bool GetJointConfiguration(const ros::NodeHandle& node, const std::string& param_name,
                            std::vector<sensor_msgs::JointState>& dst_joint_states);
 
-/// @brief Load an array of joint names from joint_name
+/// @brief Reads an array of joint names from joint_name
 bool LoadJointName(const ros::NodeHandle& node, const std::string& joint_name,
                    std::vector<std::string>& dst_joint_name);
 
-/// @brief Overwrite joint angles in joint_state with overwriting_state.
+/// @brief Overwrites joint angles in joint_state with those in overwriting_state.
 ///        Joint angles in overwriting_state that are not in joint_state
 ///        will not be reflected in overwritten_state
 /// @param[in] joint_state The one to be overwritten
-/// @param[in] overwriting_state The one to overwrite
+/// @param[in] overwriting_state The one to overwrite with
 /// @param[out] overwritten_state_out Overwritten JointState
-/// @return bool True if the merge is successful
+/// @return bool Returns true if the merge is successful
 /// @note The order of joints in overwritten_state_out is the same as in joint_state
 bool OverwriteJointState(const sensor_msgs::JointState& joint_state, const sensor_msgs::JointState& overwriting_state,
                          sensor_msgs::JointState& overwritten_state_out);
 
-/// @brief Merge joint angles in joint_state with merge_state.
-///        For joints existing in both joint_state and merge_state,
-///        joint angles in merge_state will be reflected in merged_state
+/// @brief Merges joint angles in joint_state with those in merge_state.
+///        For joints present in both joint_state and merge_state,
+///        the joint angles in merge_state are reflected in merged_state
 /// @param[in] joint_state The one to be merged
-/// @param[in] merge_state The one to merge
+/// @param[in] merge_state The one to merge with
 /// @param[out] merged_state_out Merged JointState
-/// @return bool True if the merge is successful
+/// @return bool Returns true if the merge is successful
 /// @note The order of joints in merged_state_out is the same as in joint_state,
-///       and joints not existing in joint_state but existing in merge_state
-///       will be added after the joints in joint_state in merged_state_out
+///       and joints not present in joint_state but present in merge_state
+///       are added to merged_state_out after the joints in joint_state
 bool MergeJointState(const sensor_msgs::JointState& joint_state, const sensor_msgs::JointState& merge_state,
                      sensor_msgs::JointState& merged_state_out);
 
-/// @brief Extract joint angles from joint_state that match the names in joint_names
+/// @brief Extracts joint angles from joint_state that match the names in joint_names
 /// @param[in] joint_state Joint information
 /// @param[in] joint_names Joint names
-/// @param[out] extracted_state_out Joint information extracted only for joints in joint_names
-/// @return bool True if extraction is successful
+/// @param[out] extracted_state_out Joint information containing only the joints in joint_names
+/// @return bool Returns true if extraction is successful
 bool ExtractJointState(const sensor_msgs::JointState& joint_state, const std::vector<std::string>& joint_names,
                        sensor_msgs::JointState& extracted_state_out);
 
-/// @brief Extract only those from joint_state that match the name in joint_name
+/// @brief Extracts only the joints from joint_state that match the name in joint_name
 /// @param[in] joint_state Joint information
 /// @param[in] joint_name Joint name
-/// @param[out] extracted_state_out Joint information extracted only for the joint in joint_name
-/// @return bool True if extraction is successful
+/// @param[out] extracted_state_out Joint information containing only the joint in joint_name
+/// @return bool Returns true if extraction is successful
 bool ExtractJointState(const sensor_msgs::JointState& joint_state, const std::string& joint_name,
                        sensor_msgs::JointState& extracted_state_out);
 

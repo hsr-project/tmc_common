@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -100,100 +100,168 @@ TEST(GetParameterTest, LifecycleNode) {
   EXPECT_EQ(GetParameter<int64_t>(node.get(), "test_param", 108), 42);
 }
 
-TEST(DynamicParameterTest, DeclaredParameter) {
+template<template<class> class Param>
+struct ParameterWrapper {
+  template<class T>
+  using type = Param<T>;
+};
+
+template<typename T>
+class DynamicParameterTypedTest : public ::testing::Test {
+ public:
+  using ParamTemplate = T;
+};
+
+TYPED_TEST_SUITE_P(DynamicParameterTypedTest);
+
+TYPED_TEST_P(DynamicParameterTypedTest, DeclaredParameter) {
+  using Param = typename TestFixture::ParamTemplate::template type<int64_t>;
+
   rclcpp::NodeOptions options;
   options.parameter_overrides() = {rclcpp::Parameter("test_param", 42)};
   auto node = rclcpp::Node::make_shared("test", options);
 
-  auto dynamic_param = std::make_shared<DynamicParameter<int64_t>>(node, "test_param", 0);
+  auto dynamic_param = std::make_shared<Param>(node, "test_param", 0);
   EXPECT_EQ(dynamic_param->value(), 42);
 
   node->set_parameter(rclcpp::Parameter("test_param", 108));
   EXPECT_EQ(dynamic_param->value(), 108);
 }
 
-TEST(DynamicParameterTest, DefaultParameter) {
+TYPED_TEST_P(DynamicParameterTypedTest, DefaultParameter) {
+  using Param = typename TestFixture::ParamTemplate::template type<int64_t>;
+
   auto node = rclcpp::Node::make_shared("test");
 
-  auto dynamic_param = std::make_shared<DynamicParameter<int64_t>>(node, "test_param", 42);
+  auto dynamic_param = std::make_shared<Param>(node, "test_param", 42);
   EXPECT_EQ(dynamic_param->value(), 42);
 
   node->set_parameter(rclcpp::Parameter("test_param", 108));
   EXPECT_EQ(dynamic_param->value(), 108);
 }
 
-TEST(DynamicParameterTest, ParameterWithNamespace) {
+TYPED_TEST_P(DynamicParameterTypedTest, ParameterWithNamespace) {
+  using Param = typename TestFixture::ParamTemplate::template type<int64_t>;
+
   rclcpp::NodeOptions options;
   options.parameter_overrides() = {rclcpp::Parameter("test_ns.test_param", 42)};
   auto node = rclcpp::Node::make_shared("test", options);
 
-  auto dynamic_param = std::make_shared<DynamicParameter<int64_t>>(node, "test_ns.test_param", 0);
+  auto dynamic_param = std::make_shared<Param>(node, "test_ns.test_param", 0);
   EXPECT_EQ(dynamic_param->value(), 42);
 
   node->set_parameter(rclcpp::Parameter("test_ns.test_param", 108));
   EXPECT_EQ(dynamic_param->value(), 108);
 }
 
-TEST(DynamicParameterTest, MultipleParameters) {
+TYPED_TEST_P(DynamicParameterTypedTest, MultipleParameters) {
+  using ParamInt = typename TestFixture::ParamTemplate::template type<int64_t>;
+  using ParamDouble = typename TestFixture::ParamTemplate::template type<double>;
+
   auto node = rclcpp::Node::make_shared("test");
 
-  auto dynamic_param_int = std::make_shared<DynamicParameter<int64_t>>(node, "test_int", 42);
-  auto dynamic_param_double = std::make_shared<DynamicParameter<double>>(node, "test_double", 3.14);
+  auto dynamic_param1 = std::make_shared<ParamInt>(node, "test_param1", 42);
+  auto dynamic_param2 = std::make_shared<ParamDouble>(node, "test_param2", 3.14);
 
-  EXPECT_EQ(dynamic_param_int->value(), 42);
-  EXPECT_EQ(dynamic_param_double->value(), 3.14);
+  EXPECT_EQ(dynamic_param1->value(), 42);
+  EXPECT_EQ(dynamic_param2->value(), 3.14);
 
-  node->set_parameter(rclcpp::Parameter("test_int", 108));
-  node->set_parameter(rclcpp::Parameter("test_double", 2.72));
+  node->set_parameter(rclcpp::Parameter("test_param1", 108));
+  node->set_parameter(rclcpp::Parameter("test_param2", 2.72));
 
-  EXPECT_EQ(dynamic_param_int->value(), 108);
-  EXPECT_EQ(dynamic_param_double->value(), 2.72);
+  EXPECT_EQ(dynamic_param1->value(), 108);
+  EXPECT_EQ(dynamic_param2->value(), 2.72);
 }
 
-TEST(DynamicParameterTest, InvalidType) {
+TYPED_TEST_P(DynamicParameterTypedTest, InvalidType) {
+  using Param = typename TestFixture::ParamTemplate::template type<double>;
+
   rclcpp::NodeOptions options;
   options.parameter_overrides() = {rclcpp::Parameter("test_param", 42)};
   auto node = rclcpp::Node::make_shared("test", options);
 
-  EXPECT_THROW(std::make_shared<DynamicParameter<double>>(node, "test_param", 0.0),
-               rclcpp::exceptions::InvalidParameterTypeException);
+  EXPECT_THROW(std::make_shared<Param>(node, "test_param", 0.0), rclcpp::exceptions::InvalidParameterTypeException);
 }
 
-TEST(DynamicParameterTest, NodeRawPointer) {
+TYPED_TEST_P(DynamicParameterTypedTest, NodeRawPointer) {
+  using Param = typename TestFixture::ParamTemplate::template type<int64_t>;
+
   rclcpp::NodeOptions options;
   options.parameter_overrides() = {rclcpp::Parameter("test_param", 42)};
   auto node = rclcpp::Node::make_shared("test", options);
 
-  auto dynamic_param = std::make_shared<DynamicParameter<int64_t>>(node.get(), "test_param", 0);
+  auto dynamic_param = std::make_shared<Param>(node.get(), "test_param", 0);
   EXPECT_EQ(dynamic_param->value(), 42);
 
   node->set_parameter(rclcpp::Parameter("test_param", 108));
   EXPECT_EQ(dynamic_param->value(), 108);
 }
 
-TEST(DynamicParameterTest, LifeCycleNodeSharedPtr) {
+TYPED_TEST_P(DynamicParameterTypedTest, LifeCycleNodeSharedPtr) {
+  using Param = typename TestFixture::ParamTemplate::template type<int64_t>;
+
   rclcpp::NodeOptions options;
   options.parameter_overrides() = {rclcpp::Parameter("test_param", 42)};
   auto node = rclcpp_lifecycle::LifecycleNode::make_shared("test", options);
 
-  auto dynamic_param = std::make_shared<DynamicParameter<int64_t>>(node, "test_param", 0);
+  auto dynamic_param = std::make_shared<Param>(node, "test_param", 0);
   EXPECT_EQ(dynamic_param->value(), 42);
 
   node->set_parameter(rclcpp::Parameter("test_param", 108));
   EXPECT_EQ(dynamic_param->value(), 108);
 }
 
-TEST(DynamicParameterTest, LifeCycleNodeRawPointer) {
+TYPED_TEST_P(DynamicParameterTypedTest, LifeCycleNodeRawPointer) {
+  using Param = typename TestFixture::ParamTemplate::template type<int64_t>;
+
   rclcpp::NodeOptions options;
   options.parameter_overrides() = {rclcpp::Parameter("test_param", 42)};
   auto node = rclcpp_lifecycle::LifecycleNode::make_shared("test", options);
 
-  auto dynamic_param = std::make_shared<DynamicParameter<int64_t>>(node.get(), "test_param", 0);
+  auto dynamic_param = std::make_shared<Param>(node.get(), "test_param", 0);
   EXPECT_EQ(dynamic_param->value(), 42);
 
   node->set_parameter(rclcpp::Parameter("test_param", 108));
   EXPECT_EQ(dynamic_param->value(), 108);
 }
+
+TYPED_TEST_P(DynamicParameterTypedTest, UpdateCallback) {
+  using Param = typename TestFixture::ParamTemplate::template type<int64_t>;
+
+  rclcpp::NodeOptions options;
+  options.parameter_overrides() = {rclcpp::Parameter("test_param", 42)};
+  auto node = rclcpp::Node::make_shared("test", options);
+
+  int64_t callback_value = 0;
+  auto callback = [&callback_value](const int64_t& new_value) {
+    callback_value = new_value;
+  };
+
+  auto dynamic_param = std::make_shared<Param>(node, "test_param", 0, callback);
+  EXPECT_EQ(dynamic_param->value(), 42);
+  EXPECT_EQ(callback_value, 42);
+
+  node->set_parameter(rclcpp::Parameter("test_param", 108));
+  EXPECT_EQ(dynamic_param->value(), 108);
+  EXPECT_EQ(callback_value, 108);
+}
+
+REGISTER_TYPED_TEST_SUITE_P(DynamicParameterTypedTest,
+                            DeclaredParameter,
+                            DefaultParameter,
+                            ParameterWithNamespace,
+                            MultipleParameters,
+                            InvalidType,
+                            NodeRawPointer,
+                            LifeCycleNodeSharedPtr,
+                            LifeCycleNodeRawPointer,
+                            UpdateCallback);
+
+using ParameterTypes = ::testing::Types<
+    ParameterWrapper<DynamicParameter>,
+    ParameterWrapper<AtomicDynamicParameter>>;
+
+INSTANTIATE_TYPED_TEST_SUITE_P(DynamicParameterTest, DynamicParameterTypedTest, ParameterTypes);
 
 }  // namespace tmc_utils
 

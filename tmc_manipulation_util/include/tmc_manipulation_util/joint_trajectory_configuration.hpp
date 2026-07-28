@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -37,9 +37,9 @@ DAMAGE.
 
 namespace tmc_manipulation_util {
 /// From joint_trajectory, using joint_names
-/// Extract only the specified joints to create joint_trajectory
-/// If a joint does not exist in joint_trajectory, obtain it from joint_state.
-/// If it is not there either, it is considered a failure
+/// Extract only the specified joints to create a joint_trajectory
+/// If a joint does not exist in joint_trajectory, retrieve it from joint_state.
+/// If it is not found there either, it is considered a failure.
 /// @param[in] joint_trajectory Input trajectory
 /// @param[in] joint_names Joint names
 /// @param[in] joint_state Joint state
@@ -50,9 +50,9 @@ bool ExtractTrajectory(const trajectory_msgs::msg::JointTrajectory& joint_trajec
                        const sensor_msgs::msg::JointState& joint_state,
                        trajectory_msgs::msg::JointTrajectory& partial_joint_trajectory_out);
 
-/// Merge original_trajectory and additional_trajectory of different joints
-/// with the same number of points into a single trajectory
-/// If the size of points differs, it is considered a failure
+/// Merge original_trajectory and additional_trajectory
+/// into a single trajectory for different joints with the same number of points
+/// If the size of points differs, it is considered a failure.
 /// time_from_start is aligned with the original
 /// @param[in] original_trajectory Original input trajectory
 /// @param[in] additional_trajectory Additional input trajectory

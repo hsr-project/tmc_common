@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -32,7 +32,7 @@ DAMAGE.
 
 namespace tmc_utils {
 
-// Actually, it's hard to imagine TransientLocal with BestEffort, so Volatile with ClockQoS
+// Actually, it's hard to imagine BestEffort with TransientLocal together with ClockQoS, so Volatile
 class BestEffortQoS : public rclcpp::QoS {
  public:
   BestEffortQoS() : BestEffortQoS(1) {}
@@ -54,7 +54,7 @@ class ReliableVolatileQoS : public rclcpp::QoS {
   }
 };
 
-// Equivalent to latched Publisher in ROS1
+// Equivalent to a latched Publisher in ROS1
 class ReliableTransientLocalQoS : public rclcpp::QoS {
  public:
   ReliableTransientLocalQoS() : ReliableTransientLocalQoS(1) {}

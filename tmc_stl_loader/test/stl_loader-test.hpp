@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -46,7 +46,7 @@ class STLLoaderTest : public ::testing::Test {
   virtual void SetUp() {}
   virtual void TearDown() {}
 
-  /// SLT file reading library
+  /// STL file reading library
   std::shared_ptr<tmc_stl_loader::STLLoader> stl_loader_;
   /// Mesh
   tmc_stl_loader::Mesh mesh_;

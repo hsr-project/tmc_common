@@ -1,5 +1,5 @@
 /*
-Copyright (c) 2024 TOYOTA MOTOR CORPORATION
+Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 All rights reserved.
 Redistribution and use in source and binary forms, with or without
 modification, are permitted (subject to the limitations in the disclaimer
@@ -26,7 +26,7 @@ OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
 DAMAGE.
 */
 /// @file     eigen_utils.cpp
-/// @brief    Utility functions for using eigen
+/// @brief    Utility functions for using Eigen
 /// @author   Koji Terada
 /// @version  1.0.0
 /// @date     2012.2.23
@@ -44,7 +44,7 @@ namespace tmc_eigen_utils {
 
 /// Convert RPY representation to Quaternion
 /// @param[in] rpy 3D vector representing RPY [rad]
-/// @retval Quaternion representing rotation
+/// @retval Quaternion representing the rotation
 Eigen::Quaterniond RPYToQuaternion(const Eigen::Vector3d& rpy) {
   double cos_r2 = cos(rpy(0) * 0.5);
   double sin_r2 = sin(rpy(0) * 0.5);
@@ -61,7 +61,7 @@ Eigen::Quaterniond RPYToQuaternion(const Eigen::Vector3d& rpy) {
 
 /// Convert RPY representation to Quaternion
 /// @param[in] rpy 3D vector representing RPY [rad]
-/// @retval Quaternion representing rotation
+/// @retval Quaternion representing the rotation
 Eigen::Quaternionf RPYToQuaternion(const Eigen::Vector3f& rpy) {
   float cos_r2 = cos(rpy(0) * 0.5);
   float sin_r2 = sin(rpy(0) * 0.5);
@@ -106,7 +106,7 @@ Eigen::Vector3d QuaternionToRPY(const Eigen::Quaterniond& quaternion) {
       pitch = 0.5 * M_PI * sin_p;
     }
   } else {
-    // If not in gimbal lock state
+    // When not in gimbal lock state
     roll = atan2(q.w() * q.x() + q.y() * q.z(), 0.5 - q.x() * q.x() - q.y() * q.y());
     pitch = asin(sin_p);
     yaw = atan2(q.x() * q.y() + q.w() * q.z(), 0.5 - q.y() * q.y() - q.z() * q.z());
@@ -145,7 +145,7 @@ Eigen::Vector3f QuaternionToRPY(const Eigen::Quaternionf& quaternion) {
       pitch = 0.5 * M_PI * sin_p;
     }
   } else {
-    /* If not in gimbal lock state */
+    /* When not in gimbal lock state */
     roll = atan2(q.w() * q.x() + q.y() * q.z(), 0.5 - q.x() * q.x() - q.y() * q.y());
     pitch = asin(sin_p);
     yaw = atan2(q.x() * q.y() + q.w() * q.z(), 0.5 - q.y() * q.y() - q.z() * q.z());

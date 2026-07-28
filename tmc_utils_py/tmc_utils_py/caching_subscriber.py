@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+# Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 # All rights reserved.
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted (subject to the limitations in the disclaimer
@@ -36,6 +36,7 @@ from rclpy.wait_for_message import wait_for_message
 
 class CachingSubscriber:
     """Subscribe a topic and keep its latest message for given period."""
+
     def __init__(self, node, topic, msg_type, keep_period=0.0, default=None,
                  qos_profile=qos.qos_profile_system_default, callback_group=None):
         """Initialize a instance
@@ -71,13 +72,13 @@ class CachingSubscriber:
             timeout = -1
         is_success, msg = wait_for_message(self._sub.msg_type, self._node, self._sub.topic_name,
                                            qos_profile=self._sub.qos_profile, time_to_wait=timeout)
-        # Since the callback is not called when the message is obtained with wait_for_message, set the message
+        # Since the callback is not invoked when a message is obtained with wait_for_message, set the message in advance
         if is_success:
             self._set_data(msg)
         return is_success
 
     def _callback(self, msg):
-        """Subscriber callback"""
+        """Process subscriber callback"""
         self._set_data(msg)
 
     def _set_data(self, msg):

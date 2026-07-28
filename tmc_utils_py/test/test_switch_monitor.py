@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+# Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 # All rights reserved.
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted (subject to the limitations in the disclaimer
@@ -27,11 +27,8 @@
 # -*- coding: utf-8 -*-
 import threading
 import time
+import unittest
 
-from nose.tools import (
-    assert_false,
-    assert_true,
-)
 from tmc_utils_py.switch_monitor import (
     LongPressedMonitor,
     RepeatedPressMonitor,
@@ -41,105 +38,99 @@ from tmc_utils_py.switch_monitor import (
 _EPSILON = 0.05
 
 
-def input_const_value(monitor, input_value, duration):
-    start = time.time()
-    while time.time() - start < duration:
-        monitor.input_current_state(input_value)
-        time.sleep(0.1)
+class TestSwitchMonitor(unittest.TestCase):
+    def input_const_value(self, monitor, input_value, duration):
+        start = time.time()
+        while time.time() - start < duration:
+            monitor.input_current_state(input_value)
+            time.sleep(0.1)
 
+    def input_value_list(self, monitor, input_list):
+        for value in input_list:
+            monitor.input_current_state(value)
+            time.sleep(0.1)
 
-def input_value_list(monitor, input_list):
-    for value in input_list:
-        monitor.input_current_state(value)
-        time.sleep(0.1)
+    def test_switch_pressed_more_than_threshold(self):
+        u"""If the time exceeding the threshold continues to be True, it returns True only once after exceeding"""
+        monitor = LongPressedMonitor(1.0)
 
+        thread = threading.Thread(
+            target=self.input_const_value, args=(monitor, True, 2.5))
+        thread.start()
 
-def test_switch_pressed_more_than_threshold():
-    u"""If the time exceeds the threshold and continues to be True, it returns True only once after exceeding"""
-    monitor = LongPressedMonitor(1.0)
+        for _ in range(20):
+            self.assertFalse(monitor.is_satisfied())
+            time.sleep(0.05)
 
-    thread = threading.Thread(
-        target=input_const_value, args=(monitor, True, 2.5))
-    thread.start()
+        # After exceeding the threshold, is_satisfied becomes True only once
+        time.sleep(_EPSILON)
+        self.assertTrue(monitor.is_satisfied())
 
-    for _ in range(20):
-        assert_false(monitor.is_satisfied())
-        time.sleep(0.05)
+        for _ in range(30):
+            self.assertFalse(monitor.is_satisfied())
+            time.sleep(0.05)
 
-    # After exceeding the threshold, is_satisfied becomes True only once
-    time.sleep(_EPSILON)
-    assert_true(monitor.is_satisfied())
+        thread.join()
 
-    for _ in range(30):
-        assert_false(monitor.is_satisfied())
-        time.sleep(0.05)
+    def test_switch_long_pressed_twice(self):
+        u"""After returning True once, if it becomes False and then continues to be True, it will return True again"""
+        monitor = LongPressedMonitor(1.0)
+        self.input_const_value(monitor, True, 1.0 + _EPSILON)
+        self.assertTrue(monitor.is_satisfied())
 
-    thread.join()
+        monitor.input_current_state(False)
+        self.input_const_value(monitor, True, 1.0 + _EPSILON)
+        self.assertTrue(monitor.is_satisfied())
 
+    def test_switch_pressed_less_than_threshold(self):
+        u"""The threshold must be satisfied by the duration of consecutive True"""
+        monitor = LongPressedMonitor(1.0)
+        self.input_const_value(monitor, True, 0.8)
+        self.assertFalse(monitor.is_satisfied())
 
-def test_switch_long_pressed_twice():
-    u"""After returning True once, if it becomes False and then continues to be True, it returns True once more"""
-    monitor = LongPressedMonitor(1.0)
-    input_const_value(monitor, True, 1.0 + _EPSILON)
-    assert_true(monitor.is_satisfied())
+        monitor.input_current_state(False)
+        self.input_const_value(monitor, True, 0.8)
+        self.assertFalse(monitor.is_satisfied())
 
-    monitor.input_current_state(False)
-    input_const_value(monitor, True, 1.0 + _EPSILON)
-    assert_true(monitor.is_satisfied())
+    def test_repeated_press_once(self):
+        u"""If pressed repeatedly within the threshold interval, True will be returned"""
+        monitor = RepeatedPressMonitor(0.5, 3)
 
+        input_list = [False, True, False, False] * 5
+        thread = threading.Thread(
+            target=self.input_value_list, args=(monitor, input_list))
+        thread.start()
 
-def test_switch_pressed_less_than_threshold():
-    u"""The threshold must be satisfied with the time of consecutive True"""
-    monitor = LongPressedMonitor(1.0)
-    input_const_value(monitor, True, 0.8)
-    assert_false(monitor.is_satisfied())
+        for _ in range(18):
+            self.assertFalse(monitor.is_satisfied())
+            time.sleep(0.05)
 
-    monitor.input_current_state(False)
-    input_const_value(monitor, True, 0.8)
-    assert_false(monitor.is_satisfied())
+        # is_satisfied becomes True only once
+        time.sleep(_EPSILON)
+        self.assertTrue(monitor.is_satisfied())
 
+        for _ in range(14):
+            self.assertFalse(monitor.is_satisfied())
+            time.sleep(0.05)
 
-def test_repeated_press_once():
-    u"""If you repeatedly press within the threshold interval, True will be returned"""
-    monitor = RepeatedPressMonitor(0.5, 3)
+        thread.join()
 
-    input_list = [False, True, False, False] * 5
-    thread = threading.Thread(
-        target=input_value_list, args=(monitor, input_list))
-    thread.start()
+    def test_repeated_press_twice(self):
+        u"""If pressed repeatedly in two sets, True will be returned twice"""
+        monitor = RepeatedPressMonitor(0.5, 3)
 
-    for _ in range(18):
-        assert_false(monitor.is_satisfied())
-        time.sleep(0.05)
+        input_list = [False, True] * 3
+        self.input_value_list(monitor, input_list)
+        self.assertTrue(monitor.is_satisfied())
 
-    # is_satisfied becomes True only once
-    time.sleep(_EPSILON)
-    assert_true(monitor.is_satisfied())
+        self.input_value_list(monitor, input_list)
+        self.assertTrue(monitor.is_satisfied())
 
-    for _ in range(14):
-        assert_false(monitor.is_satisfied())
-        time.sleep(0.05)
+    def test_too_long_interval(self):
+        u"""If an interval exceeding the threshold is mixed during repeated presses, True will not be returned"""
+        monitor = RepeatedPressMonitor(0.5, 3)
 
-    thread.join()
-
-
-def test_repeated_press_twice():
-    u"""If you repeatedly press twice, True will be returned twice"""
-    monitor = RepeatedPressMonitor(0.5, 3)
-
-    input_list = [False, True] * 3
-    input_value_list(monitor, input_list)
-    assert_true(monitor.is_satisfied())
-
-    input_value_list(monitor, input_list)
-    assert_true(monitor.is_satisfied())
-
-
-def test_too_long_interval():
-    u"""If an interval exceeding the threshold is mixed during repeated pressing, True will not be returned"""
-    monitor = RepeatedPressMonitor(0.5, 3)
-
-    input_value_list(monitor, [False, True] * 2)
-    time.sleep(0.5)
-    input_value_list(monitor, [False, True])
-    assert_false(monitor.is_satisfied())
+        self.input_value_list(monitor, [False, True] * 2)
+        time.sleep(0.5)
+        self.input_value_list(monitor, [False, True])
+        self.assertFalse(monitor.is_satisfied())

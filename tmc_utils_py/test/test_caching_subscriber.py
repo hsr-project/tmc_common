@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2025 TOYOTA MOTOR CORPORATION
+# Copyright (c) 2026 TOYOTA MOTOR CORPORATION
 # All rights reserved.
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted (subject to the limitations in the disclaimer
@@ -81,6 +81,8 @@ class TestCachingSubscriber(unittest.TestCase):
         self._publish_data = Int32(data=42)
 
     def tearDown(self):
+        self._executor.remove_node(self._target_node)
+        self._executor.remove_node(self._helper_node)
         self._executor.shutdown()
         self._target_node.destroy_node()
         self._helper_node.destroy_node()
@@ -97,26 +99,26 @@ class TestCachingSubscriber(unittest.TestCase):
         self._node_thread.start()
 
     def test_subscribe_topic(self):
-        """CachingSubscriber subscribe a topic."""
+        """The CachingSubscriber subscribe a topic."""
         self._start_nodes()
 
-        # Becomes default when not received
+        # Default when not received
         self.assertIsNone(self._cache_sub.data)
 
-        # When received, obtain the received value
+        # Retrieve the received value upon reception
         self._helper_node.start_publish(self._publish_data)
         self._cache_sub.wait_for_message()
         self.assertEqual(self._cache_sub.data, self._publish_data)
 
     def test_keep_data_specified_time(self):
-        """CachingSubscriber return default value after keep_period."""
+        """The CachingSubscriber return default value after keep_period."""
         keep_period = 0.5
         default = Int32(data=1)
         self._start_nodes(keep_period, default)
         publish_data = Int32(data=15)
         self._helper_node.start_publish(publish_data)
         self._cache_sub.wait_for_message()
-        # Retain the received value for the specified time
+        # Retain the received value for the specified duration
         self._helper_node.stop_publish()
         time.sleep(keep_period - 0.05)
         self.assertEqual(self._cache_sub.data, publish_data)
@@ -124,11 +126,11 @@ class TestCachingSubscriber(unittest.TestCase):
         self.assertEqual(self._cache_sub.data, default)
 
     def test_keep_data_infinitely(self):
-        """CachingSubscriber can keep data infinitely."""
+        """The CachingSubscriber can keep data infinitely."""
         self._start_nodes()
         self._helper_node.start_publish(self._publish_data)
         self._cache_sub.wait_for_message()
-        # If no retention time is specified, continue to retain the received value
+        # If no retention time is specified, keep the received value indefinitely
         self._helper_node.stop_publish()
         time.sleep(1.0)
         self.assertEqual(self._cache_sub.data, self._publish_data)
@@ -136,7 +138,7 @@ class TestCachingSubscriber(unittest.TestCase):
         self.assertEqual(self._cache_sub.data, self._publish_data)
 
     def test_wait_for_message(self):
-        """CachingSubscriber wait for message."""
+        """The CachingSubscriber wait for message."""
         self._start_nodes()
 
         # Wait for the message for the specified time
@@ -147,7 +149,7 @@ class TestCachingSubscriber(unittest.TestCase):
         self.assertFalse(is_success)
         self.assertAlmostEqual(wait_time, timeout, delta=MARGIN)
 
-        # If no timeout is specified, wait until Subscribe
+        # If no timeout is specified, wait until subscribed
         delay = 2
         self._helper_node.start_publish(self._publish_data, delay)
         start_time = self._target_node.get_clock().now()
