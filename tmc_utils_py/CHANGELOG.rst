@@ -7,10 +7,6 @@ Changelog for package tmc_utils_py
 * Migration to ROS2 jazzy
 * Contributors: Katsushi Fukuoka, Yuki Hidaka, Shigeo Tsuduki
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Changelog for package tmc_utils_py
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
 2.1.0 (2025-12-04)
 -------------------
 * Migration to ROS2 humble

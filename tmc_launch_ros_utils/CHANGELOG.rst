@@ -7,10 +7,6 @@ Changelog for package tmc_launch_ros_utils
 * Migration to ROS2 jazzy
 * Contributors: Katsushi Fukuoka, Yuki Hidaka, Shigeo Tsuduki
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Changelog for package tmc_launch_ros_utils
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
 2.1.0 (2025-12-04)
 -------------------
 * Use an another node to avoid exceptions when calling get_parameter.

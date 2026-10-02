@@ -7,10 +7,6 @@ Changelog for package tmc_eigen_utils
 * Migration to ROS2 jazzy
 * Contributors: Katsushi Fukuoka, Yuki Hidaka, Shigeo Tsuduki
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Changelog for package tmc_eigen_utils
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
 2.1.0 (2025-12-04)
 -------------------
 * Use an another node to avoid exceptions when calling get_parameter.
@@ -40,4 +36,3 @@ Changelog for package tmc_eigen_utils
 -------------------
 * Initial release
 * Contributors: Fukukazu Kawata, Keisuke Takeshita, Koji Terada
-
